@@ -11,19 +11,19 @@ import TeamMemberCard from "@/components/TeamMemberCard"
 import FilterTab from "@/components/FilterTab"
 import ContactSection from "@/components/ContactSection";
 
-import { useEffect, useState } from "react"
+import { Suspense, useState } from "react"
+import { useSearchParams } from "next/navigation"
 import type { FilterType } from "@/types/filters";
 
-export default function Home() {
-  const [activeSection, setActiveSection] = useState<Section>("home");
+function HomeContent() {
+  const searchParams = useSearchParams();
+  const sectionParam = searchParams.get("section");
+  const initialSection: Section =
+    sectionParam && (sections as readonly string[]).includes(sectionParam)
+      ? (sectionParam as Section)
+      : "home";
+  const [activeSection, setActiveSection] = useState<Section>(initialSection);
   const [activeFilter, setActiveFilter] = useState<FilterType>("released");
-
-  useEffect(() => {
-    const section = new URLSearchParams(window.location.search).get("section");
-    if (section && (sections as readonly string[]).includes(section)) {
-      setActiveSection(section as Section);
-    }
-  }, []);
 
   return (
     <div className="min-h-screen bg-black">
@@ -188,4 +188,12 @@ export default function Home() {
     
     </div>
   )
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-black" />}>
+      <HomeContent />
+    </Suspense>
+  );
 }
