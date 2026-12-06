@@ -1,16 +1,30 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
 interface HeroCardProps {
   title: string;
   type: string;
   imageUrl: string;
   link: string;
   rotateClass?: string;
+  openInNewTab?: boolean;
 }
 
-export default function HeroCard({ title, type, imageUrl, link, rotateClass }: HeroCardProps) {
+export default function HeroCard({ title, type, imageUrl, link, rotateClass, openInNewTab = true }: HeroCardProps) {
+    const router = useRouter();
+
+    const handleClick = () => {
+        if (!link) return;
+        if (openInNewTab) {
+            window.open(link, "_blank");
+        } else {
+            router.push(link);
+        }
+    };
+
     return (
-        <div onClick={() => (window.open(link, "_blank"))}
+        <div onClick={handleClick}
         className={`
             relative
             w-[90vw] h-[65vw]              /* mobile: grande y proporcional */

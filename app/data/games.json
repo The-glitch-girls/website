@@ -13,12 +13,13 @@
   {
     "title": "Sir Isaac's Pastry & Apples",
     "type": "Puzzle / Mini-juegos con cocción y humor histórico",
-    "description": "Eres Isaac Newton en una vida alternativa donde cocinas recetas con ingredientes falsos, cambias el humor de personajes históricos y participas en desafíos de cocina y captura de personajes. Disponible en español, inglés y francés.",
+    "description": "Isaac Newton atiende una cafetería de pastelería. Una manzana le cayó en la cabeza y descubrió su pasión por la pastelería. Atiende a clientes históricos, elige una receta y atrapa los ingredientes que caen.",
     "imageUrl": "/games/game-2.png",
     "playLink": "https://shiara0312.itch.io/sir-isaacs-pastry-and-apples",
-    "repoLink": "https://github.com/shiarauzo/SandaGameJam2025",
+    "repoLink": "https://github.com/The-glitch-girls/SandaGameJam2025",
     "rotateClass": "card-rotate--center",
-    "status": "released"
+    "status": "released",
+    "pageLink": "/juegos/sir-isaacs-pastry-and-apples"
   },
   {
     "title": "Echoes of the Amazon",
