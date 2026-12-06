@@ -4,18 +4,25 @@ import gamesData from "./data/games.json";
 import teamMembersData from "./data/teamMembers.json";
 
 import { Instagram, Linkedin, Github } from "lucide-react"
-import NavBar, { Section } from "@/components/NavBar";
+import NavBar, { Section, sections } from "@/components/NavBar";
 import HeroCard from "@/components/HeroCard"
 import GameCard from "@/components/GameCard"
 import TeamMemberCard from "@/components/TeamMemberCard"
 import FilterTab from "@/components/FilterTab"
 import ContactSection from "@/components/ContactSection";
 
-import { useState } from "react"
+import { Suspense, useState } from "react"
+import { useSearchParams } from "next/navigation"
 import type { FilterType } from "@/types/filters";
 
-export default function Home() {
-  const [activeSection, setActiveSection] = useState<Section>("home");
+function HomeContent() {
+  const searchParams = useSearchParams();
+  const sectionParam = searchParams.get("section");
+  const initialSection: Section =
+    sectionParam && (sections as readonly string[]).includes(sectionParam)
+      ? (sectionParam as Section)
+      : "home";
+  const [activeSection, setActiveSection] = useState<Section>(initialSection);
   const [activeFilter, setActiveFilter] = useState<FilterType>("released");
 
   return (
@@ -47,7 +54,8 @@ export default function Home() {
                     title={game.title}
                     type={game.type}
                     imageUrl={game.heroUrl ? game.heroUrl : game.imageUrl}
-                    link={game.playLink}
+                    link={"pageLink" in game && game.pageLink ? game.pageLink : game.playLink}
+                    openInNewTab={!("pageLink" in game && game.pageLink)}
                     rotateClass={game.rotateClass}
                   />
                 ))}
@@ -101,6 +109,7 @@ export default function Home() {
                     imageUrl={game.imageUrl}
                     repoLink={game.repoLink}
                     playLink={game.playLink}
+                    pageLink={"pageLink" in game ? game.pageLink : undefined}
                     isReleased={true}
                   />
                 ))}
@@ -115,6 +124,7 @@ export default function Home() {
                     description={game.description}
                     imageUrl={game.imageUrl}
                     repoLink={game.repoLink}
+                    pageLink={"pageLink" in game ? game.pageLink : undefined}
                     isReleased={false}
                   />
                 ))}
@@ -178,4 +188,12 @@ export default function Home() {
     
     </div>
   )
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-black" />}>
+      <HomeContent />
+    </Suspense>
+  );
 }
