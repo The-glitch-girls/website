@@ -1,0 +1,1319 @@
+/* ==========================================================================
+   Sir Isaac's Pastry & Apples · página con escenas guiadas por scroll
+   Todo va con el prefijo .si para no tocar el resto del sitio.
+   Solo se animan transform y opacity a partir de --p (0 → 1).
+   ========================================================================== */
+
+@property --p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@keyframes si-progress {
+  from { --p: 0; }
+  to { --p: 1; }
+}
+
+.si {
+  --cream: #f3ead2;
+  --ink: #3b2618;
+  --apple: #c2402f;
+  --honey: #e0a43a;
+  --leaf: #7d9a52;
+  --night: #120a06;
+  background: #000;
+  color: var(--cream);
+  overflow-x: clip;
+}
+
+.si h1,
+.si h2,
+.si h3,
+.si .si-display {
+  font-family: var(--font-macondo), "Share Tech Mono", serif;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+}
+
+.si .si-quote {
+  font-family: var(--font-baskerville), Georgia, serif;
+  font-style: italic;
+  letter-spacing: 0;
+}
+
+.si-kicker {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--honey);
+}
+
+/* ---------- Escenas fijadas ---------- */
+
+.si-scene {
+  position: relative;
+  height: var(--len, 250svh);
+}
+
+.si-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* El navegador calcula --p solo si soporta animation-timeline. */
+@supports (animation-timeline: view()) {
+  .si:not([data-engine="js"]) [data-scene] {
+    animation: si-progress auto linear both;
+    animation-timeline: view();
+    animation-range: contain 0% contain 100%;
+  }
+}
+
+.si-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.si-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.si-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.si-fit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+/* ---------- 1. Hero: la manzana cae ---------- */
+
+.si-hero {
+  --len: 270svh;
+}
+
+.si-hero .si-sticky {
+  --nh: min(68svh, 100vw);
+  --hang: 25svh; /* borde inferior de la manzana colgando de la rama */
+  --fall: calc(100svh - var(--nh) + var(--nh) * 0.12 - var(--hang));
+}
+
+.si-hero .si-bg {
+  transform: scale(calc(1.14 - 0.1 * var(--p)));
+  transform-origin: 60% 60%;
+}
+
+.si-hero .si-shade--dark {
+  background:
+    radial-gradient(ellipse at 70% 40%, transparent 0%, rgba(0, 0, 0, 0.55) 70%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 55%, rgba(0, 0, 0, 0.2) 100%);
+}
+
+.si-hero .si-shade--night {
+  background: #050302;
+  opacity: calc(0.6 - 0.45 * clamp(0, (var(--p) - 0.5) / 0.2, 1));
+}
+
+.si-newton {
+  position: absolute;
+  bottom: 0;
+  right: 8vw;
+  height: var(--nh);
+  aspect-ratio: 835 / 960;
+  z-index: 2;
+}
+
+.si-branch {
+  position: absolute;
+  left: var(--head-x, 53%);
+  top: calc((100svh - var(--nh)) * -1 + 7svh);
+  width: 40svh;
+  translate: -62% 0;
+  z-index: 1;
+  transform: rotate(calc(var(--p) * -3deg)) translateY(calc(clamp(0, (var(--p) - 0.08) / 0.06, 1) * -1.5svh));
+  transform-origin: 90% 0;
+}
+
+.si-newton .si-fit--before {
+  opacity: calc(1 - clamp(0, (var(--p) - 0.5) / 0.05, 1));
+}
+
+.si-newton .si-fit--after {
+  opacity: clamp(0, (var(--p) - 0.5) / 0.05, 1);
+}
+
+/* La manzana cae con aceleración: y = s² */
+.si-apple {
+  --s: clamp(0, (var(--p) - 0.06) / 0.44, 1);
+  position: absolute;
+  left: var(--head-x, 53%);
+  top: var(--head-y, 12%);
+  width: 14%;
+  aspect-ratio: 1;
+  margin-left: -7%;
+  /* Antes de caer se mece un poco en la rama */
+  transform: translateY(calc(-100% + (var(--s) * var(--s) - 1) * var(--fall))) rotate(calc(var(--s) * 50deg + (1 - clamp(0, var(--p) / 0.08, 1)) * 8deg));
+  transform-origin: 50% 0;
+  z-index: 3;
+  will-change: transform;
+}
+
+/* Rebote tras el golpe: parábola hacia el mostrador */
+.si-apple__bounce {
+  --b: clamp(0, (var(--p) - 0.5) / 0.3, 1);
+  width: 100%;
+  height: 100%;
+  transform:
+    translate(
+      calc(var(--b) * 14vw),
+      calc(var(--b) * (1 - var(--b)) * -4 * 14svh + var(--b) * var(--b) * 95svh)
+    )
+    rotate(calc(var(--b) * 260deg));
+  will-change: transform;
+}
+
+.si-apple svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+}
+
+.si-bonk {
+  --t: clamp(0, (var(--p) - 0.49) / 0.1, 1);
+  position: absolute;
+  left: var(--head-x, 53%);
+  top: var(--head-y, 12%);
+  width: 34%;
+  aspect-ratio: 1;
+  translate: -50% -60%;
+  opacity: min(calc(var(--t) * 5), calc((1 - var(--t)) * 2));
+  transform: scale(calc(0.4 + var(--t) * 0.9)) rotate(calc(var(--t) * 25deg));
+  z-index: 4;
+  pointer-events: none;
+}
+
+.si-bonk span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-macondo), serif;
+  font-size: clamp(1.2rem, 2.6vw, 2.4rem);
+  color: var(--ink);
+}
+
+.si-hero-copy {
+  position: absolute;
+  left: 6vw;
+  top: 50%;
+  width: min(580px, 46vw);
+  translate: 0 -45%;
+  z-index: 5;
+}
+
+.si-hero-intro {
+  opacity: calc(1 - clamp(0, (var(--p) - 0.18) / 0.16, 1));
+  transform: translateY(calc(clamp(0, (var(--p) - 0.18) / 0.16, 1) * -40px));
+}
+
+.si-hero-title {
+  --e: clamp(0, (var(--p) - 0.56) / 0.2, 1);
+  position: absolute;
+  inset: 0 auto auto 0;
+  opacity: var(--e);
+  transform: translateY(calc((1 - var(--e)) * 50px));
+}
+
+.si-hero-title h1 {
+  font-size: clamp(2.6rem, 6.2vw, 5.6rem);
+  color: var(--cream);
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
+}
+
+.si-hero-title h1 em {
+  font-style: normal;
+  color: var(--apple);
+}
+
+.si-scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 4svh;
+  translate: -50% 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(243, 234, 210, 0.75);
+  opacity: calc(1 - clamp(0, var(--p) / 0.08, 1));
+}
+
+.si-scroll-cue i {
+  display: block;
+  width: 1px;
+  height: 42px;
+  background: linear-gradient(var(--cream), transparent);
+  animation: si-cue 1.8s ease-in-out infinite;
+  transform-origin: top;
+}
+
+@keyframes si-cue {
+  0% { transform: scaleY(0); opacity: 1; }
+  70% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+/* ---------- 2. Cafetería con profundidad ---------- */
+
+.si-cafe {
+  --len: 240svh;
+}
+
+.si-cafe .si-bg {
+  transform: translateY(calc(var(--p) * -5svh)) scale(calc(1.18 - 0.08 * var(--p)));
+}
+
+.si-cafe .si-shade--warm {
+  background:
+    linear-gradient(0deg, rgba(18, 10, 6, 0.9) 0%, rgba(18, 10, 6, 0.1) 45%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.1) 30%, rgba(0, 0, 0, 0.75) 100%);
+}
+
+.si-cafe-newton {
+  position: absolute;
+  bottom: 9svh;
+  left: 4vw;
+  height: min(80svh, 95vw);
+  aspect-ratio: 835 / 960;
+  transform: translateY(calc((1 - var(--p)) * 12svh)) translateX(calc(var(--p) * 3vw));
+  z-index: 2;
+  will-change: transform;
+}
+
+.si-counter {
+  position: absolute;
+  left: -10vw;
+  right: -10vw;
+  bottom: 0;
+  height: 14svh;
+  z-index: 3;
+  transform: translateY(calc((1 - var(--p)) * 6svh));
+  will-change: transform;
+  background: linear-gradient(#4a2e1c, #23140b);
+  box-shadow: 0 -18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.si-counter img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 34%;
+  object-fit: cover;
+}
+
+.si-float {
+  position: absolute;
+  z-index: 4;
+  filter: blur(3px) drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5));
+  will-change: transform;
+  pointer-events: none;
+}
+
+.si-float--a {
+  width: clamp(120px, 17vw, 280px);
+  right: -3vw;
+  top: 12svh;
+  transform: translateY(calc(var(--p) * -48svh)) rotate(calc(-20deg + var(--p) * 30deg));
+}
+
+.si-float--b {
+  width: clamp(90px, 12vw, 200px);
+  left: 36vw;
+  bottom: 2svh;
+  transform: translateY(calc(var(--p) * -70svh)) rotate(calc(10deg - var(--p) * 40deg));
+}
+
+.si-cafe-copy {
+  position: absolute;
+  right: 6vw;
+  top: 50%;
+  width: min(520px, 44vw);
+  translate: 0 -50%;
+  z-index: 5;
+  display: grid;
+}
+
+.si-cafe-copy > * {
+  grid-area: 1 / 1;
+}
+
+.si-step {
+  --in: clamp(0, (var(--p) - var(--a)) / 0.1, 1);
+  --out: clamp(0, (var(--p) - var(--b, 2)) / 0.1, 1);
+  opacity: calc(var(--in) - var(--out));
+  transform: translateY(calc((1 - var(--in)) * 40px - var(--out) * 40px));
+}
+
+.si-cafe-copy h2 {
+  font-size: clamp(2.2rem, 5vw, 4.4rem);
+  margin-bottom: 1rem;
+}
+
+.si-card {
+  background: rgba(18, 10, 6, 0.72);
+  border: 1px solid rgba(243, 234, 210, 0.2);
+  backdrop-filter: blur(6px);
+  padding: 1.5rem 1.75rem;
+}
+
+.si-card p.si-quote {
+  font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+  line-height: 1.55;
+}
+
+.si-card cite {
+  display: block;
+  margin-top: 1rem;
+  font-style: normal;
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--honey);
+}
+
+/* ---------- 3. Clientes, uno por uno ---------- */
+
+.si-customers {
+  --len: 460svh;
+}
+
+.si-customers .si-bg {
+  transform: scale(1.08) translateX(calc(var(--p) * -3vw));
+}
+
+.si-customers .si-shade--dim {
+  background:
+    linear-gradient(0deg, rgba(10, 6, 3, 0.95) 0%, rgba(10, 6, 3, 0.25) 40%, rgba(10, 6, 3, 0.55) 100%),
+    rgba(0, 0, 0, 0.35);
+}
+
+.si-customers-head {
+  position: absolute;
+  top: calc(72px + 3svh);
+  right: 6vw;
+  z-index: 6;
+  text-align: right;
+}
+
+.si-customers-head .si-dots {
+  justify-content: flex-end;
+}
+
+.si-customers-head h2 {
+  font-size: clamp(1.8rem, 3.4vw, 3rem);
+}
+
+.si-dots {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+.si-dots span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--apple);
+  opacity: calc(0.25 + 0.75 * clamp(0, (var(--p) * 4 - var(--j)) * 10, 1));
+}
+
+.si-customer {
+  --l: clamp(0, var(--p) * 4 - var(--i), 1);
+  --e: clamp(0, var(--l) / 0.22, 1);
+  --m: clamp(0, (var(--l) - 0.3) / 0.06, 1);
+  --x: calc(clamp(0, (var(--l) - 0.86) / 0.14, 1) * var(--exits, 1));
+  --bub: clamp(0, (var(--l) - 0.34) / 0.1, 1);
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.si-customer__figure {
+  position: absolute;
+  bottom: 9svh;
+  left: 12vw;
+  height: min(68svh, 110vw);
+  aspect-ratio: var(--ratio);
+  transform: translateX(calc((1 - var(--e)) * 75vw - var(--x) * 70vw));
+  opacity: calc(min(1, var(--e) * 3) - var(--x));
+  will-change: transform, opacity;
+}
+
+.si-customer__figure .si-fit--before {
+  opacity: calc(1 - var(--m));
+}
+
+.si-customer__figure .si-fit--after {
+  opacity: var(--m);
+}
+
+.si-customer__bubble {
+  position: absolute;
+  right: 6vw;
+  top: 50%;
+  width: min(540px, 44vw);
+  translate: 0 -40%;
+  opacity: calc(var(--bub) - var(--x));
+  transform: translateY(calc((1 - var(--bub)) * 30px)) rotate(calc((1 - var(--bub)) * -2deg));
+  will-change: transform, opacity;
+}
+
+.si-paper {
+  position: relative;
+  color: var(--ink);
+  padding: clamp(1.6rem, 3vw, 2.6rem) clamp(1.6rem, 3.2vw, 3rem);
+  background: url("/games/sir-isaacs/story/papel-dialogo.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.45));
+}
+
+.si-paper h3 {
+  font-size: clamp(1.5rem, 2.4vw, 2.2rem);
+  color: var(--ink);
+}
+
+.si-paper .si-quote {
+  margin-top: 0.75rem;
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  line-height: 1.55;
+}
+
+.si-mood {
+  display: inline-block;
+  margin-top: 0.6rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid currentColor;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--apple);
+}
+
+.si-customers .si-counter {
+  transform: none;
+  z-index: 4;
+}
+
+/* ---------- 4. Gravedad: ingredientes que caen ---------- */
+
+.si-gravity {
+  --len: 340svh;
+}
+
+.si-gravity .si-sticky {
+  --bowl-w: min(70vw, 460px);
+  --bowl-h: calc(var(--bowl-w) * 0.494);
+  --bowl-bottom: 5svh;
+  --bowl-rim: calc(100svh - var(--bowl-bottom) - var(--bowl-h));
+  --size: clamp(66px, 9.5vw, 132px);
+  background:
+    radial-gradient(ellipse at 50% 85%, rgba(224, 164, 58, 0.28) 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 20%, #3a2416 0%, var(--night) 55%, #000 100%);
+}
+
+.si-stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, var(--cream) 50%, transparent 51%),
+    radial-gradient(1px 1px at 72% 12%, var(--cream) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 38% 32%, var(--honey) 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 40%, var(--cream) 50%, transparent 51%),
+    radial-gradient(1px 1px at 22% 58%, var(--cream) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 60% 46%, var(--cream) 50%, transparent 51%);
+  transform: translateY(calc(var(--p) * -6svh));
+}
+
+.si-gravity-copy {
+  position: absolute;
+  top: calc(72px + 3svh);
+  left: 6vw;
+  width: min(400px, 86vw);
+  z-index: 6;
+}
+
+.si-gravity-copy {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+
+.si-gravity-copy h2 {
+  font-size: clamp(2rem, 4.2vw, 3.8rem);
+}
+
+.si-gravity-copy p {
+  margin-top: 0.8rem;
+  color: rgba(243, 234, 210, 0.78);
+}
+
+.si-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+}
+
+.si-chip {
+  --c: clamp(0, (var(--p) - var(--at)) / 0.02, 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.7rem 0.25rem 0.35rem;
+  border: 1px solid rgba(243, 234, 210, 0.35);
+  font-size: 0.8rem;
+  opacity: calc(0.35 + 0.65 * var(--c));
+  transform: scale(calc(1 + 0.08 * var(--c) * (1 - var(--c)) * 4));
+}
+
+.si-chip img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.si-chip--grav {
+  border-color: rgba(180, 90, 230, 0.7);
+}
+
+.si-bowl {
+  position: absolute;
+  left: 50%;
+  bottom: var(--bowl-bottom);
+  width: var(--bowl-w);
+  height: var(--bowl-h);
+  translate: -50% 0;
+}
+
+.si-bowl--back { z-index: 2; }
+.si-bowl--front { z-index: 4; }
+
+.si-bowl img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+.si-drop {
+  --s: clamp(0, (var(--p) - var(--a)) / var(--d), 1);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--size) * var(--k, 1));
+  z-index: 3;
+  transform:
+    translate(
+      calc((var(--x0) + (var(--x1) - var(--x0)) * var(--s)) * 1vw - var(--size) * var(--k, 1) / 2),
+      calc(-30svh + var(--s) * var(--s) * (var(--y1) + 30svh))
+    )
+    rotate(calc(var(--s) * var(--r, 0deg)));
+  will-change: transform;
+}
+
+.si-drop--in {
+  --y1: calc(var(--bowl-rim) + var(--bowl-h) * 0.18 - var(--size) * var(--k, 1) * 0.5 + var(--dy, 0svh));
+}
+
+.si-drop--miss {
+  --y1: 118svh;
+  z-index: 5;
+}
+
+.si-drop--grav img {
+  filter: drop-shadow(0 0 18px rgba(170, 80, 230, 0.9));
+}
+
+.si-drop img {
+  width: 100%;
+  height: auto;
+}
+
+.si-grav-msg {
+  --g: clamp(0, (var(--p) - 0.88) / 0.06, 1);
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--bowl-bottom) + var(--bowl-h) + 4svh);
+  translate: -50% 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 1.1rem;
+  background: rgba(18, 10, 6, 0.85);
+  border: 1px solid rgba(180, 90, 230, 0.7);
+  white-space: nowrap;
+  opacity: var(--g);
+  transform: translateY(calc((1 - var(--g)) * 20px)) scale(calc(0.92 + 0.08 * var(--g)));
+}
+
+.si-grav-msg img {
+  width: 28px;
+  height: 28px;
+}
+
+.si-grav-msg strong {
+  color: #c98af0;
+  font-weight: 400;
+}
+
+/* ---------- 5. La receta ---------- */
+
+.si-recipe {
+  --len: 250svh;
+}
+
+.si-recipe .si-bg {
+  transform: scale(1.1);
+  opacity: 0.35;
+}
+
+.si-recipe .si-shade--glow {
+  background: radial-gradient(ellipse at 52% 55%, rgba(224, 164, 58, 0.25), rgba(0, 0, 0, 0.85) 60%);
+}
+
+.si-recipe-card {
+  --c: clamp(0, var(--p) / 0.25, 1);
+  position: absolute;
+  left: 6vw;
+  top: 50%;
+  width: min(400px, 32vw);
+  translate: 0 -50%;
+  z-index: 4;
+  color: var(--ink);
+  padding: 2rem 1.8rem;
+  background: url("/games/sir-isaacs/story/papel-receta.webp") center / cover;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  opacity: var(--c);
+  transform: translateX(calc((1 - var(--c)) * -60px)) rotate(calc(-3deg + var(--c) * 1.5deg));
+}
+
+.si-recipe-card h2 {
+  font-size: clamp(1.9rem, 3vw, 2.8rem);
+  color: var(--ink);
+  margin: 0.3rem 0 0.8rem;
+}
+
+.si-recipe-card .si-kicker {
+  color: #8a3b22;
+}
+
+.si-recipe-card .si-quote {
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+
+.si-recipe-ings {
+  display: flex;
+  gap: 0.6rem;
+  margin: 1.1rem 0;
+}
+
+.si-recipe-ings li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+}
+
+.si-recipe-ings img {
+  width: 52px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.si-recipe-card .si-benefit {
+  font-size: 0.85rem;
+  border-top: 1px dashed rgba(59, 38, 24, 0.4);
+  padding-top: 0.8rem;
+}
+
+.si-dish {
+  --d: clamp(0, (var(--p) - 0.2) / 0.35, 1);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(34vw, 56svh);
+  translate: -50% -50%;
+  z-index: 3;
+  opacity: var(--d);
+  transform: scale(calc(0.55 + 0.45 * var(--d))) rotate(calc((1 - var(--d)) * -12deg));
+  will-change: transform, opacity;
+}
+
+.si-dish img {
+  width: 100%;
+  height: auto;
+}
+
+.si-recipe-ada {
+  --a2: clamp(0, (var(--p) - 0.5) / 0.22, 1);
+  position: absolute;
+  right: 3vw;
+  bottom: 0;
+  height: min(76svh, 90vw);
+  aspect-ratio: 830 / 960;
+  z-index: 2;
+  opacity: var(--a2);
+  transform: translateY(calc((1 - var(--a2)) * 18svh));
+}
+
+.si-feedback {
+  --f: clamp(0, (var(--p) - 0.7) / 0.12, 1);
+  position: absolute;
+  left: 50%;
+  bottom: 7svh;
+  translate: -50% 0;
+  z-index: 5;
+  text-align: center;
+  padding: 0.9rem 1.4rem;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  opacity: var(--f);
+  transform: translateY(calc((1 - var(--f)) * 24px));
+  white-space: nowrap;
+}
+
+.si-feedback strong {
+  display: block;
+  font-family: var(--font-macondo), serif;
+  font-weight: 400;
+  font-size: 1.5rem;
+}
+
+.si-feedback span {
+  color: #397002;
+}
+
+/* ---------- 6. Galería horizontal ---------- */
+
+.si-gallery {
+  --len: 380svh;
+}
+
+.si-gallery .si-sticky {
+  --item: 62vw;
+  --gap: 4vw;
+  --pad: 19vw;
+  --shift: calc(var(--item) * 5 + var(--gap) * 4 + var(--pad) * 2 - 100vw);
+  background: linear-gradient(180deg, #000 0%, var(--night) 100%);
+}
+
+.si-gallery-head {
+  position: absolute;
+  top: calc(72px + 3svh);
+  left: 6vw;
+  right: 6vw;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1rem;
+}
+
+.si-gallery-head h2 {
+  font-size: clamp(2rem, 4.2vw, 3.8rem);
+}
+
+.si-gallery-bar {
+  width: min(220px, 30vw);
+  height: 2px;
+  background: rgba(243, 234, 210, 0.2);
+  overflow: hidden;
+}
+
+.si-gallery-bar i {
+  display: block;
+  height: 100%;
+  background: var(--honey);
+  transform-origin: left;
+  transform: scaleX(var(--p));
+}
+
+.si-track {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: flex;
+  gap: var(--gap);
+  padding: 0 var(--pad);
+  translate: 0 -38%;
+  transform: translateX(calc(var(--shift) * var(--p) * -1));
+  will-change: transform;
+}
+
+.si-slide {
+  flex: 0 0 var(--item);
+  margin: 0;
+}
+
+.si-slide__frame {
+  border: 1px solid rgba(243, 234, 210, 0.25);
+  overflow: hidden;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+}
+
+.si-slide__frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.si-slide figcaption {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+  color: rgba(243, 234, 210, 0.8);
+  max-width: 46rem;
+}
+
+.si-slide figcaption b {
+  font-family: var(--font-macondo), serif;
+  font-weight: 400;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--honey);
+}
+
+/* ---------- 7. Créditos ---------- */
+
+.si-credits {
+  position: relative;
+  padding: 18svh 6vw 16svh;
+  color: #1f2a14;
+  background: url("/games/sir-isaacs/story/papel-verde.webp") center / cover, #a8c07a;
+}
+
+.si-credits h2 {
+  font-size: clamp(2.4rem, 5vw, 4.6rem);
+  color: #1f2a14;
+  text-align: center;
+}
+
+.si-credits > p {
+  text-align: center;
+  margin-top: 0.6rem;
+}
+
+.si-polaroids {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 220px));
+  justify-content: center;
+  gap: 3rem 2.5rem;
+  margin: 3.5rem auto 4rem;
+  max-width: 900px;
+}
+
+.si-polaroid {
+  position: relative;
+  background: #fbf7ea;
+  padding: 12px 12px 16px;
+  box-shadow: 0 14px 30px rgba(31, 42, 20, 0.35);
+  transform: rotate(var(--rot, -2deg));
+  text-align: center;
+}
+
+.si-polaroid::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  width: 78px;
+  height: 24px;
+  translate: -50% 0;
+  rotate: calc(var(--rot, -2deg) * -2);
+  background: rgba(240, 228, 170, 0.85);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.si-polaroid img,
+.si-polaroid .si-initials {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #d9cfb0;
+}
+
+.si-initials {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-macondo), serif;
+  font-size: 3rem;
+  color: var(--apple);
+}
+
+.si-polaroid h3 {
+  margin-top: 0.7rem;
+  font-size: 1.3rem;
+  color: #1f2a14;
+}
+
+.si-polaroid p {
+  font-size: 0.78rem;
+  color: #46552f;
+}
+
+.si-roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem 2rem;
+  max-width: 900px;
+  margin: 0 auto;
+  font-size: 0.95rem;
+}
+
+.si-roles dt {
+  font-family: var(--font-macondo), serif;
+  font-size: 1.2rem;
+}
+
+.si-roles dd {
+  color: #3b4a28;
+}
+
+.si-thanks {
+  max-width: 900px;
+  margin: 2.5rem auto 0;
+  font-size: 0.88rem;
+  color: #3b4a28;
+  text-align: center;
+}
+
+.si-thanks a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Revelado al entrar (solo cuando el JS está activo) */
+.si[data-engine] [data-reveal] {
+  opacity: 0;
+  transform: translateY(40px) rotate(var(--rot, 0deg));
+  transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: var(--delay, 0ms);
+}
+
+.si[data-engine] [data-reveal].is-in {
+  opacity: 1;
+  transform: translateY(0) rotate(var(--rot, 0deg));
+}
+
+/* ---------- 8. Llamado final ---------- */
+
+.si-cta {
+  --len: 170svh;
+}
+
+.si-cta .si-sticky {
+  display: grid;
+  grid-template-rows: 60% 40%;
+  background: #000;
+}
+
+.si-cta-art {
+  position: relative;
+  overflow: hidden;
+}
+
+.si-cta-art .si-cover {
+  transform: scale(calc(1.25 - 0.25 * var(--p)));
+  will-change: transform;
+}
+
+.si-cta-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #000 0%, transparent 40%);
+}
+
+.si-cta-copy {
+  --c: clamp(0, (var(--p) - 0.15) / 0.35, 1);
+  padding: 0 6vw;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  opacity: var(--c);
+  transform: translateY(calc((1 - var(--c)) * 40px));
+}
+
+.si-cta-copy h2 {
+  font-size: clamp(2rem, 4.4vw, 4rem);
+}
+
+.si-cta-copy p {
+  color: rgba(243, 234, 210, 0.75);
+  max-width: 34rem;
+  margin-top: 0.6rem;
+}
+
+.si-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.si-tags span {
+  border: 1px solid rgba(243, 234, 210, 0.3);
+  padding: 0.2rem 0.7rem;
+  font-size: 0.8rem;
+  color: rgba(243, 234, 210, 0.85);
+}
+
+.si-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-width: min(320px, 100%);
+}
+
+.si-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 3.25rem;
+  padding: 0 1.5rem;
+  font-weight: 600;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.si-btn--steam {
+  border: 1px solid rgba(243, 234, 210, 0.3);
+  color: rgba(243, 234, 210, 0.5);
+  cursor: not-allowed;
+}
+
+.si-btn--itch {
+  background: var(--apple);
+  color: var(--cream);
+}
+
+.si-btn--itch:hover {
+  background: #d9533f;
+}
+
+.si-btn--ghost {
+  color: rgba(243, 234, 210, 0.7);
+  height: auto;
+  padding: 0.3rem 0;
+}
+
+.si-btn--ghost:hover {
+  color: var(--cream);
+}
+
+.si :focus-visible {
+  outline: 2px solid var(--honey);
+  outline-offset: 3px;
+}
+
+/* ---------- Móvil: menos recorrido y capas más simples ---------- */
+
+@media (max-width: 767px) {
+  .si-hero { --len: 230svh; }
+  .si-cafe { --len: 200svh; }
+  .si-customers { --len: 400svh; }
+  .si-gravity { --len: 300svh; }
+  .si-recipe { --len: 220svh; }
+  .si-gallery { --len: 340svh; }
+
+  .si-hero .si-sticky { --nh: 52svh; --hang: 30svh; }
+
+  .si-newton {
+    right: 50%;
+    translate: 50% 0;
+  }
+
+  .si-branch { width: 30svh; top: calc((100svh - var(--nh)) * -1 + 15svh); }
+
+  .si-hero-copy {
+    left: 6vw;
+    right: 6vw;
+    width: auto;
+    top: calc(64px + 3svh);
+    translate: none;
+  }
+
+  .si-hero .si-shade--dark {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0.2) 100%);
+  }
+
+  .si-hero-title h1 { font-size: clamp(2.3rem, 11vw, 3.2rem); }
+
+  .si-apple__bounce {
+    transform:
+      translate(
+        calc(var(--b) * 30vw),
+        calc(var(--b) * (1 - var(--b)) * -4 * 10svh + var(--b) * var(--b) * 70svh)
+      )
+      rotate(calc(var(--b) * 260deg));
+  }
+
+  .si-cafe-newton {
+    left: 50%;
+    translate: -50% 0;
+    height: 52svh;
+    bottom: 8svh;
+  }
+
+  .si-cafe-copy {
+    left: 5vw;
+    right: 5vw;
+    width: auto;
+    top: calc(64px + 2svh);
+    translate: none;
+  }
+
+  .si-float--b { display: none; }
+  .si-counter { height: 10svh; }
+
+  .si-customer__figure {
+    left: 50%;
+    translate: -50% 0;
+    height: 50svh;
+    bottom: 7svh;
+  }
+
+  .si-customer__bubble {
+    left: 5vw;
+    right: 5vw;
+    width: auto;
+    top: calc(64px + 15svh);
+    translate: none;
+  }
+
+  .si-customers-head { top: calc(64px + 2svh); left: 5vw; right: auto; text-align: left; }
+  .si-customers-head .si-dots { justify-content: flex-start; }
+  .si-customers-head h2 { font-size: 1.5rem; }
+
+  .si-drop--sm-hide { display: none; }
+  .si-gravity .si-sticky { --bowl-w: 78vw; --size: 68px; }
+  .si-gravity-copy { top: calc(64px + 2svh); left: 5vw; }
+  .si-gravity-copy p { font-size: 0.9rem; }
+  .si-chip { font-size: 0.72rem; }
+  .si-grav-msg { white-space: normal; width: 88vw; font-size: 0.85rem; }
+
+  .si-recipe-card {
+    left: 5vw;
+    right: 5vw;
+    width: auto;
+    top: calc(64px + 2svh);
+    translate: none;
+    padding: 1.2rem 1.2rem;
+  }
+  .si-recipe-card .si-quote { font-size: 0.9rem; }
+  .si-recipe-card .si-benefit { display: none; }
+  .si-recipe-ings { margin: 0.7rem 0 0; }
+  .si-dish { top: auto; bottom: 14svh; translate: -50% 0; width: 58vw; }
+  .si-recipe-ada { display: none; }
+  .si-feedback { bottom: 3svh; white-space: normal; width: 88vw; padding: 0.7rem 1rem; }
+  .si-feedback strong { font-size: 1.2rem; }
+
+  .si-gallery .si-sticky { --item: 84vw; --gap: 4vw; --pad: 8vw; }
+  .si-gallery-head { top: calc(64px + 2svh); left: 8vw; right: 8vw; }
+  .si-gallery-bar { display: none; }
+  .si-track { translate: 0 -45%; }
+  .si-slide figcaption { font-size: 0.9rem; }
+
+  .si-polaroids {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1.2rem;
+  }
+
+  .si-cta .si-sticky { grid-template-rows: 42% 58%; }
+  .si-actions { width: 100%; }
+}
+
+/* ---------- Sin movimiento: todo estático y legible ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .si [data-scene] {
+    animation: none !important;
+    --p: var(--rest, 1) !important;
+    height: auto !important;
+  }
+
+  .si .si-sticky {
+    position: relative;
+    min-height: 100svh;
+    height: auto;
+  }
+
+  .si-scroll-cue { display: none; }
+  .si-scroll-cue i { animation: none; }
+
+  .si .si-step {
+    --in: 1 !important;
+    --out: 0 !important;
+  }
+
+  .si-cafe-copy > * { grid-area: auto; margin-bottom: 1rem; }
+
+  /* Clientes en lista */
+  .si-customers .si-sticky { padding: calc(72px + 12svh) 0 6svh; }
+  .si-customers-head .si-dots { display: none; }
+  .si-customers .si-counter,
+  .si-customers .si-bg { display: none; }
+  .si-customer {
+    --l: 0.6 !important;
+    --x: 0 !important;
+    position: relative;
+    inset: auto;
+    min-height: 82svh;
+  }
+  .si-customer__figure { bottom: 0; }
+
+  .si-gallery .si-sticky { padding: calc(72px + 12svh) 6vw 8svh; }
+  .si-gallery-head { position: static; margin-bottom: 2rem; }
+  .si-track {
+    position: static;
+    translate: none;
+    transform: none !important;
+    padding: 0;
+    flex-wrap: wrap;
+  }
+  .si-slide { flex: 1 1 min(100%, 520px); }
+
+  .si-cta .si-sticky { min-height: 100svh; }
+
+  .si[data-engine] [data-reveal] {
+    opacity: 1;
+    transform: rotate(var(--rot, 0deg));
+    transition: none;
+  }
+}
